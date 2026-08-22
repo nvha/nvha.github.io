@@ -107,6 +107,16 @@ Additionally, I have designed and delivered specialized graduate-level lectures 
 
 ---
 
+### Teaching, Curriculum Architecture & Academic Governance
+
+* **Curriculum Design & Cisco Academy Leadership:** First instructor in the faculty to earn dual **Cisco Certified Academy Instructor (CCAI)** credentials for both **CCNA** and **CCNA Security**. Architected and developed the majority of core networking course curricula and hands-on laboratory frameworks across the department.
+* **Faculty Governance & Administration:** Served as **Member of the Faculty Scientific Council**, evaluating academic research programs and degree standards, and as **Faculty Academic Affairs Coordinator**, overseeing departmental curriculum operations and student academic progress.
+* **Courses Instructed:**
+  * *Networking & Systems:* Network Protocols, CCNA Routing & Switching, Network Technologies, Network Fundamentals, Network Administration.
+  * *Academic & Research Development:* Scientific & Technical Paper Writing.
+
+---
+
 <img src="assets/img/skills/cpp_logo.webp" style="height: 32px; vertical-align: middle; margin-right: 16px;"><img src="assets/img/skills/sv_logo.jpg" style="height: 32px; vertical-align: middle; margin-right: 16px;"><img src="assets/img/skills/python_logo.webp" style="height: 32px; vertical-align: middle; margin-right: 16px;"><img src="assets/img/skills/ns-3_logo.png" style="height: 32px; vertical-align: middle; margin-right: 16px;"><img src="assets/img/skills/packettracer_logo.webp" style="height: 32px; vertical-align: middle; margin-right: 16px;"><img src="assets/img/skills/wireshark_logo.webp" style="height: 32px; vertical-align: middle; margin-right: 16px;"><img src="assets/img/skills/Linux_logo.png" style="height: 32px; vertical-align: middle; margin-right: 16px;"><img src="assets/img/skills/Quartus_logo.png" style="height: 32px; vertical-align: middle; margin-right: 16px;"><img src="assets/img/skills/vivado_logo.png" style="height: 32px; vertical-align: middle; margin-right: 16px;"><img src="assets/img/skills/Matlab_logo.png" style="height: 32px; vertical-align: middle; margin-right: 16px;"><img src="assets/img/skills/P4_logo.webp" style="height: 32px; vertical-align: middle; margin-right: 16px;"><img src="assets/img/skills/openflow_icon.webp" style="height: 32px; vertical-align: middle; margin-right: 16px;"><img src="assets/img/skills/ryu_logo.png" style="height: 32px; vertical-align: middle;">
 
 ---
