@@ -93,7 +93,7 @@ cv:
       - name: Fault-Tolerant TDMA Framework for LWSNs & Constellation Networks
         summary: Proactive packet loss recovery framework integrating hop-by-hop FEC / Erasure Coding with TDMA scheduling.
         start_date: "2023-10"
-        end_date: "2025-09"
+        end_date: "2026-04"
         highlights:
           - "Architected a proactive loss recovery framework combining hop-by-hop Erasure Coding with TDMA scheduling for linear sensor topologies, evaluated against reference microcontroller/radio hardware profiles (ARM Cortex-M3 / Atmel AT86RF215)."
           - "Utilized a 1-step Hill Climbing search algorithm to optimize TDMA timeslots in 1.32 ms for 18-node topologies under strict battery energy budgets."
