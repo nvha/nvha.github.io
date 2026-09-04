@@ -1,5 +1,5 @@
 metadata:
-  last_updated: '2026-08-19'
+  last_updated: '2026-09-04'
 papers:
   su5uMxAAAAAJ:-f6ydRqryjwC:
     citations: 3
@@ -10,7 +10,7 @@ papers:
     title: TCP with network coding meets loss burstiness estimation for lossy networks
     year: '2016'
   su5uMxAAAAAJ:4JMBOYKVnBMC:
-    citations: 7
+    citations: 8
     title: A high sensitivity SQI with peak-amplitude difference variance for wearable ECG signals
     year: '2023'
   su5uMxAAAAAJ:7PzlFSSx8tAC:
@@ -213,6 +213,10 @@ papers:
     citations: 4
     title: TCP network coding with forward retransmission
     year: '2015'
+  su5uMxAAAAAJ:u9iWguZQMMsC:
+    citations: 0
+    title: Automatic Test Case Generation from Verified Event-B Models for Smart Contract Access Control Policies
+    year: '2026'
   su5uMxAAAAAJ:zYLM7Y9cAGgC:
     citations: 3
     title: Numerical comparisons of cooperative spectrum sensing algorithms over Rayleigh fading channel
