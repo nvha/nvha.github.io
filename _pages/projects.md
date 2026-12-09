@@ -5,7 +5,7 @@ permalink: /projects/
 description:
 nav: true
 nav_order: 3
-display_categories: 
+display_categories: ["FPGA & Hardware Acceleration", "System & Network Modeling", "DSP & Wireless Hardware (2011–2015)"]
 horizontal: false
 ---
 

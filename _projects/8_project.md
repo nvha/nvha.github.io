@@ -4,7 +4,7 @@ title: Reconfigurable FPGA Architecture for Real-Time MIMO Channel Emulation
 description: "An FPGA-based, reconfigurable hardware channel emulator modeling indoor MIMO Rician fading, spatial correlation, and Doppler spread using High-Level Synthesis (HLS). <br><br>**Keywords:** MIMO Channel Emulator, FPGA Engineering, IEEE 802.11n TGn, Rician Fading, Spatial Correlation, High-Level Synthesis, Synopsys Synphony, DSP"
 img: assets/img/projects/channel_emulator/MIMO_Coefficient_Generator-001-001.jpg
 importance: 1
-category: work
+category: "DSP & Wireless Hardware (2011–2015)"
 related_publications: false
 ---
 

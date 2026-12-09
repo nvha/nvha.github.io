@@ -3,8 +3,8 @@ layout: page
 title: FPGA Implementation of Multi-Antenna MIMO-OFDM STBC Transceiver Systems
 description: "An Altera FPGA hardware implementation of 2x1, 2x2, and 2x3 MIMO-OFDM transceivers utilizing Alamouti Space-Time Block Coding (STBC), 64-point FFT/IFFT, and 16-path Rayleigh fading emulation. <br><br>**Keywords:** MIMO-OFDM, Space-Time Block Coding (STBC), Alamouti Encoding, FPGA Prototyping, Verilog HDL, Quartus II, DSP Builder, Wireless Communications"
 img: assets/img/projects/mimo/MIMO_OFDM_STBC_Hardware_System-001-001.jpg
-importance: 1
-category: work
+importance: 2
+category: "DSP & Wireless Hardware (2011–2015)"
 related_publications: false
 ---
 

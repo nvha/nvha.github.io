@@ -3,8 +3,8 @@ layout: page
 title: Fairness-Enhanced Dynamic Routing Protocol for SDN Architectures (SDN-FEDRP)
 description: "A centralized OpenFlow-based dynamic routing engine that optimizes link utilization, avoids network congestion, and enforces traffic fairness via real-time flow reallocation and DFS topology discovery. <br><br>**Keywords:** Software-Defined Networking (SDN), OpenFlow, RYU Controller, Dynamic Routing, Load Balancing, Traffic Engineering, Mininet, Python"
 img: assets/img/projects/sdn_fedrp/Fig-Case2-FEDRP-001-001.jpg
-importance: 1
-category: work
+importance: 3
+category: "System & Network Modeling"
 related_publications: false
 ---
 

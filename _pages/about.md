@@ -2,7 +2,7 @@
 layout: about
 title: About
 permalink: /
-subtitle: Principal Network Systems & Hardware Architect | Ph.D.
+subtitle: Network Modeling & FPGA Systems Engineer | Ph.D.
 
 profile: false # Disables the profile image/card
 
@@ -22,14 +22,13 @@ latest_posts:
 
 ---
 
-I am a **Principal Network Systems & Hardware Architect (Ph.D.)** with 8+ years of technical R&D leadership. My core value proposition is a seamless **2-in-1 capability**: architecting scale-out network transport protocols and realizing them directly in ultra-high-speed FPGA silicon.
+I am a **Network Modeling & FPGA Systems Engineer (Ph.D.)** focused on system-level design, protocol architecture, and hardware dataflow optimization—bridging discrete-event network simulation (`ns-3`, C++, P4, TDMA) with live **Intel Agilex 5** and **AMD Kintex UltraScale+** FPGA systems.
 
-| <i class="fa-solid fa-network-wired"></i> TRACK 1: Network Systems & Protocol Architecture | <i class="fa-solid fa-microchip"></i> TRACK 2: FPGA Acceleration & Hardware Engineering |
-| :--- | :--- |
-| **Transport & Wireless Protocols:** TCP/NC, TDMA MAC, WSN Architectures, AQM | **RTL & Logic Design:** SystemVerilog, Verilog, DSP Pipelines |
-| **Programmable Data Planes:** P4-16, INT Telemetry, BMv2 | **Ultra-Wide Datapaths:** 1024-bit / 320 Gbps AXI4-Stream |
-| **SDN & Control Planes:** OpenFlow, Ryu Controller, Dynamic Routing | **Offload Engines:** PCIe 3.0x4 DMA, APB Memory-Mapped CSRs |
-| **Network Simulation:** ns-3 (C++/Python), Mininet, Scapy | **Silicon Platforms:** Intel Agilex 5/7, Stratix, AMD Xilinx Kintex |
+| <i class="fa-solid fa-network-wired"></i> Network Modeling & Protocol Systems | <i class="fa-solid fa-microchip"></i> Networking & Satellite FPGA Systems | <i class="fa-solid fa-wave-square"></i> Model-Based & Fixed-Point FPGA |
+| :--- | :--- | :--- |
+| **Protocols:** TCP/NC, Deterministic TDMA + GF(2⁸) EC, AQM, SDN | **RTL & Fabric:** SystemVerilog, 409.6 Gbps @ 400 MHz internal switch, 58-cycle L2/L3/VLAN/QinQ | **Shared-Core AWGN:** 64 streams, 38 DSPs, 394 MHz $F_{\max}$, 74 dB SNR (−33 to +41 dB) |
+| **Data Planes:** P4-16, INT Telemetry, BMv2, P4Runtime/gRPC | **High-Speed I/O & Debug:** PCIe Gen3 x4 XDMA, 2.5GBASE-X SerDes, APB3, SignalTap / Vivado ILA | **Model-Based Flows:** MATLAB/Simulink, DSP Builder, Synopsys Synphony |
+| **Simulation:** `ns-3` (10 yrs), Custom C++ Engines, Python, Mininet | **Silicon & Bring-Up:** Intel Agilex 5, AMD Kintex UltraScale+, HPS Linux UIO, Verilator | **Legacy (2011–2015):** 4×4 MU-MIMO Channel Emulator, 2×2 MIMO-OFDM STBC |
 
 > **Cross-Functional Leadership:** Operating natively across traditional functional boundaries—capable of leading dedicated protocol/software groups, RTL design teams, or cross-functional HW/SW Co-Design divisions to transform complex protocol mathematics into production hardware & software architectures.
 
@@ -47,11 +46,11 @@ Figure 1: The HW/SW Co-Design Engine: Fusing scale-out network transport protoco
 ### Key Metrics at a Glance
 
 * **8+ Years** of Advanced R&D Leadership in Full-Stack HW/SW Co-Design & Protocol Architecture
-* **320 Gbps** Internal FPGA Datapath Capacity (1024-bit @ 312.5 MHz across Agilex 5/7 & Kintex UltraScale+)
+* **409.6 Gbps** Internal FPGA Switch Fabric Capacity (1024-bit @ 400 MHz, timing-closed on Intel Agilex 5 & AMD Kintex UltraScale+)
 * **Multi-Board HITL Link Emulation** Real-time AWGN hardware generators (−30 to +45 dB SNR) & SerDes interconnects
 * **>99% Reliability in Low-Power WSNs** Sustained under severe 50% link-loss via joint TDMA & Erasure Coding
 * **7x SDN Load Balancing** over OSPF & **36% Multicast Transfer Time Reduction** via P4 data planes
-* **40+ Peer-Reviewed Publications** (3 Best Paper Awards) & **15 Funded R&D Grants**
+* **40+ Peer-Reviewed Publications** (3 Best Paper Awards) & **14+ Funded R&D Grants (\$100k+)**
   
 ---
 
@@ -107,13 +106,9 @@ Additionally, I have designed and delivered specialized graduate-level lectures 
 
 ---
 
-### Teaching, Curriculum Architecture & Academic Governance
+### Technical Instruction & Industry Certifications
 
-* **Curriculum Design & Cisco Academy Leadership:** First instructor in the faculty to earn dual **Cisco Certified Academy Instructor (CCAI)** credentials for both **CCNA** and **CCNA Security**. Architected and developed the majority of core networking course curricula and hands-on laboratory frameworks across the department.
-* **Faculty Governance & Administration:** Served as **Member of the Faculty Scientific Council**, evaluating academic research programs and degree standards, and as **Faculty Academic Affairs Coordinator**, overseeing departmental curriculum operations and student academic progress.
-* **Courses Instructed:**
-  * *Networking & Systems:* Network Protocols, CCNA Routing & Switching, Network Technologies, Network Fundamentals, Network Administration.
-  * *Academic & Research Development:* Scientific & Technical Paper Writing.
+* **Cisco Certified Academy Instructor (CCAI — CCNA & CCNA Security)** and **MCSE/MCSA**: Architected departmental networking curricula and mentored student teams to a **2nd-place national finish** in the Cisco NetRiders Competition.
 
 ---
 

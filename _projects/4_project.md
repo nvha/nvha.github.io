@@ -3,8 +3,8 @@ layout: page
 title: Bi-Directional Loss-Tolerant Transport Architecture via Network Coding (TCP/NCwBLT)
 description: "A high-performance transport-layer framework combining Transport FEC with SACK Bitmaps, Receiver Tail Loss Probes (TLP), and Virtual DupACK Synthesis for severe bi-directional lossy networks. <br><br>**Keywords:** Transport Layer FEC, TCP Optimization, SACK Bitmaps, Receiver TLP, RACK Signal Emulation, Network Protocols, ns-3, C++"
 img: assets/img/projects/tcpnc/Fig-ProtocolStack-001-001.jpg
-importance: 1
-category: work
+importance: 4
+category: "System & Network Modeling"
 related_publications: false
 ---
 

@@ -14,13 +14,13 @@ cv:
         keywords: "FPGA & ASIC Design, RTL Design, Hardware Emulation, Hardware Verification, Pre/Post-Silicon Validation, HW/SW Co-Design, DSP Algorithms, Packet Processing, FEC Architectures, High-Speed Datapaths, Network Modeling & Simulation, Transport Protocols (TCP/IP, UDP, TCP/NC), Software-Defined Networking (SDN / OpenFlow), Flow & Congestion Control, Active Queue Management (AQM), In-Band Network Telemetry (INT), Packet Loss Masking, Tail-Latency Reduction, Adaptive Routing & Load Balancing, Programmable Data Planes (P4), Bufferbloat Prevention, Traffic Engineering, Fault Tolerance"
 
       - name: Software & Scripting
-        keywords: "SystemVerilog, Verilog, P4-16, C/C++, Python, TCL Automation, MATLAB, Simulink, Bash, Git, Linux (Ubuntu, PetaLinux, Embedded), Linux tc, Scapy, Agile"
+        keywords: "SystemVerilog, Verilog, P4-16, C++ (Protocol & Simulation Modeling), C (Linux UIO), Python, TCL Automation, MATLAB, Simulink, Bash, Git, Linux (Ubuntu, PetaLinux, Embedded), Linux tc, Scapy, Agile"
 
       - name: Hardware & Protocols
-        keywords: "FPGAs (Intel Agilex 5/7, Stratix II/III/IV, AMD Xilinx Kintex UltraScale+), Microcontrollers, Synopsys Synphony, Altera DSP Builder, PCIe 3.0 DMA, SerDes (156.25 MHz), Ethernet MAC/PHY, AXI4-Stream, APB Bus, Control/Status Registers (CSRs), Fixed-Point Arithmetic (10.22 Format), Digital Logic Synthesis"
+        keywords: "FPGAs (Intel Agilex 5/7, Stratix II/III/IV, AMD Xilinx Kintex UltraScale+), Microcontrollers, Model-Based FPGA (Synopsys Synphony, Altera DSP Builder), PCIe Gen3 x4 XDMA, SerDes (2.5GBASE-X, 156.25 MHz), Ethernet MAC/PHY, AXI4-Stream, APB3 CSRs, SignalTap, Vivado ILA/VIO, JTAG, 2-FF Reset CDC, Fixed-Point DSP, Digital Logic Synthesis"
 
       - name: Systems & Simulation
-        keywords: "Vivado (Block Designer), Quartus (Platform Designer), ModelSim, ns-3 Network Simulator, Mininet, RYU OpenFlow Controller, BMv2 Software Switch, P4Runtime / gRPC, GNS3, Packet Tracer, Wireshark"
+        keywords: "Vivado (Block Designer), Quartus Prime Pro (Platform Designer), Verilator, ModelSim, ns-3 Network Simulator, Mininet, RYU OpenFlow Controller, BMv2 Software Switch, P4Runtime / gRPC, GNS3, Packet Tracer, Wireshark"
 
     Experience:
       - company: University of Science
@@ -61,25 +61,21 @@ cv:
           - "Maintained active certifications as a CCAI (Cisco Certified Academy Instructor) for CCNA/Security and MCSE/MCSA."
 
     Projects:
-      - name: High-Speed Hardware-in-the-Loop (HITL) Link Emulation
-        summary: Multi-vendor HITL emulation system bridging Intel Agilex 5 and Xilinx Kintex UltraScale+ FPGAs over HSMC-XTS and PCIe 3.0x4 interfaces.
+      - name: 400 Gbps-Class Multi-Vendor FPGA Switch & Inline Packet Filter
+        summary: 5-port 1024-bit @ 400 MHz (409.6 Gbps internal fabric) Ethernet switch and 58-cycle inline L2/L3/VLAN/QinQ filter on Intel Agilex 5 bridged live over 2.5GBASE-X SerDes to AMD Kintex UltraScale+ PCIe Gen3 x4 XDMA.
         start_date: "2026-04"
-        end_date: "present"
+        end_date: "2026-12"
         highlights:
-          - "Architected a heterogeneous hardware-in-the-loop (HITL) emulation system bridging Intel Agilex 5 and AMD Xilinx Kintex UltraScale+ FPGAs over multi-vendor high-speed interfaces."
-          - "Utilized a TI LMK62E2 oscillator driving a 156.25 MHz SerDes reference clock to lock transceivers and synchronize physical layer links."
-          - "Designed an ultra-wide 1024-bit packet processing datapath operating at 156.25 MHz / 312.5 MHz core clock (up to 320 Gbps internal pipeline capacity) for real-time header parsing, deparsing, and packet filtering."
-          - "Engineered host-to-FPGA streaming pipelines via PCIe 3.0x4 DMA, enabling end-to-end packet processing with embedded Network Coding offload logic."
+          - "Architected a 5-port 1024-bit @ 400 MHz (409.6 Gbps internal fabric) Ethernet switch and 58-cycle inline L2/L3/VLAN/QinQ filter & header-rewrite pipeline on Intel Agilex 5 (DE25), bridged live over 2.5GBASE-X SerDes (TI LMK62E2 156.25 MHz refclk) to AMD Kintex UltraScale+ (KU5P) bi-directional PCIe Gen3 x4 XDMA."
+          - "Closed timing at 400 MHz on DE25 (Quartus WNS +0.155 ns, 31,590 ALMs) and on KU5P (Vivado WNS +0.099 ns), with HPS APB3 CSRs, Verilator regressions, and 15/15 PASS live hardware acceptance."
 
-      - name: "Wireless System Emulation: Multi-User AWGN Hardware Generator"
-        summary: Real-time embedded AWGN hardware generator supporting multi-rates and multi-users with APB control interface.
+      - name: Multi-Stream Shared-Core AWGN FPGA Emulator
+        summary: High-speed, multi-stream AWGN FPGA emulator using a single shared processing core and shared memory for up to 64 concurrent streams (38 DSPs, 394.01 MHz Fmax, 74 dB SNR range).
         start_date: "2025-09"
-        end_date: "2026-02"
+        end_date: "2026-04"
         highlights:
-          - "Designed 512-bit wide AXI4-Stream datapaths achieving 375MHz+ on Intel Agilex 7 and Xilinx FPGAs to meet strict pre-silicon timing requirements."
-          - "Developed control state machines, low-level drivers, and software sweeping SNR from -30 dB to 45 dB with precise real-time configuration."
-          - "Facilitated HW/SW co-design via APB master/slave interfaces, providing memory-mapped register access (CSRs) for software validation teams via C drivers."
-          - "Automated build flows by authoring custom TCL scripts for project generation, IP synthesis, and pin assignments in Vivado and Quartus."
+          - "Architected a high-speed, multi-stream AWGN FPGA emulator (Intel Agilex 5 DE25 & AMD Kintex UltraScale+) using a single shared processing core and shared memory for up to 64 concurrent streams, slashing footprint to 18,543 ALMs and 38 physical DSP blocks (67/76 fully registered)."
+          - "Closed timing at 375 MHz (+0.106 ns WNS, 394.01 MHz Fmax) with a 61-cycle Q2.14 pipeline and 2-FF reset CDC, verified over 10M samples across a 74 dB SNR range (-33 to +41 dB, 0.287 dB max error; 0.0061 dB 8-ch max error), with Linux HPS UIO C drivers."
 
       - name: Programmable Data Plane (P4) for In-Band Telemetry, AQM & Loss Recovery
         summary: Hop-by-hop packet loss recovery scheme for reliable multicast using P4-enabled switches in ns-3 and Mininet.
@@ -93,7 +89,7 @@ cv:
       - name: Fault-Tolerant TDMA Framework for LWSNs & Constellation Networks
         summary: Proactive packet loss recovery framework integrating hop-by-hop FEC / Erasure Coding with TDMA scheduling.
         start_date: "2023-10"
-        end_date: "2026-04"
+        end_date: "2026-02"
         highlights:
           - "Architected a proactive loss recovery framework combining hop-by-hop Erasure Coding with TDMA scheduling for linear sensor topologies, evaluated against reference microcontroller/radio hardware profiles (ARM Cortex-M3 / Atmel AT86RF215)."
           - "Utilized a 1-step Hill Climbing search algorithm to optimize TDMA timeslots in 1.32 ms for 18-node topologies under strict battery energy budgets."
@@ -132,7 +128,7 @@ cv:
         start_date: "2011-09"
         end_date: "2016-11"
         highlights:
-          - "Architected a 4x4 MU-MIMO real-time channel emulator in SystemVerilog, optimizing matrix DSP pipelines to reduce Stratix FPGA ALM resource consumption from 16,800% down to 20% while downsampling to 2604 Hz."
+          - "Architected an IEEE 802.11 TGn MIMO real-time channel emulator via MATLAB/Simulink and Synopsys Synphony HLS (downsampling to 2604 Hz), fitting the complete generator into a single Stratix II EP2S180 FPGA at 28% registers (<30%), 50% ALMs, and 38.5% DSP blocks."
           - "Implemented a 2x2 MIMO-OFDM Spatial Division Multiplexing (SDM) baseband transceiver achieving a 147.12 MHz evaluation clock speed on Stratix III FPGAs while consuming <45% dedicated logic registers."
           - "Designed a Parallel Concatenated Convolutional Code (PCCC) Turbo Encoder and Soft Output Viterbi Algorithm (SOVA) decoder on FPGA, optimizing metric updates by tracking a single ML survivor route to reduce computational complexity."
           - "Maintained model-to-silicon arithmetic accuracy by utilizing a 32-bit fixed-point (10.22 format) representation, resulting in a hardware Bit Error Rate (BER) performance that exactly matched software models."

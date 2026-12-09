@@ -3,8 +3,8 @@ layout: page
 title: Congestion-Aware Buffer Management for TCP/NC Gateway Tunnels
 description: "A cross-layer ingress buffer management and dead-packet suppression framework for TCP/NC protocol gateways, preventing buffer bloat and uncontrolled redundancy growth in lossy, congested networks. <br><br>**Keywords:** TCP/NC Tunnel, Transport Gateway Proxy, Cross-Layer Optimization, Buffer Management, Dead-Packet Suppression, Congestion Control, ns-3, C++"
 img: assets/img/projects/tcpnctunnel/ThreeCases-001-001.jpg
-importance: 1
-category: work
+importance: 5
+category: "System & Network Modeling"
 related_publications: false
 ---
 

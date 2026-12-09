@@ -3,8 +3,8 @@ layout: page
 title: In-Band Loss Recovery for Reliable Multicast via P4 Programmable Data Planes
 description: "A hardware-transparent, P4-based in-band loss detection and local retransmission framework that accelerates reliable multicast transfers and eliminates end-to-end recovery delays in lossy data center networks. <br><br>**Keywords:** P4 Language, Programmable Data Planes, In-Band Loss Recovery, Reliable Multicast, UFTP, Recirculation Queues, ns-3, C++"
 img: assets/img/projects/p4_multicast/Recirculation-001-001.jpg
-importance: 1
-category: work
+importance: 2
+category: "System & Network Modeling"
 related_publications: false
 ---
 
