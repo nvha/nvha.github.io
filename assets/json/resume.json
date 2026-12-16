@@ -75,13 +75,8 @@
       "startDate": "2014-09-01",
       "endDate": "2017-09-30",
       "score": "",
-      "courses": [
-        "Advanced Computer Networks",
-        "Network Coding Techniques"
-      ],
-      "highlights": [
-        "Dissertation: Studies on Improvement and Application of TCP with Network Coding in Lossy Networks."
-      ]
+      "courses": ["Advanced Computer Networks", "Network Coding Techniques"],
+      "highlights": ["Dissertation: Studies on Improvement and Application of TCP with Network Coding in Lossy Networks."]
     },
     {
       "institution": "University of Science",
@@ -92,10 +87,7 @@
       "startDate": "2005-09-01",
       "endDate": "2012-06-30",
       "score": "",
-      "courses": [
-        "Digital Logic Design",
-        "FPGA Architecture"
-      ],
+      "courses": ["Digital Logic Design", "FPGA Architecture"],
       "highlights": []
     }
   ],
@@ -230,9 +222,7 @@
     {
       "name": "Programmable Data Plane (P4) for Telemetry & Loss Mitigation",
       "summary": "Architected a hop-by-hop multicast packet loss recovery scheme using P4 BMv2 switches and ns-3.",
-      "highlights": [
-        "Designed a custom 8-byte Control Header with a 40-bit sequence for microsecond-precision in-band telemetry tracking."
-      ],
+      "highlights": ["Designed a custom 8-byte Control Header with a 40-bit sequence for microsecond-precision in-band telemetry tracking."],
       "startDate": "2024-01-01",
       "endDate": "2025-01-31"
     }

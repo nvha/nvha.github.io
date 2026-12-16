@@ -35,16 +35,16 @@ Evaluated using discrete-event simulations in **ns-3** across a 41-node data cen
 
 The table below summarizes the target hardware profiles, header specifications, and performance metrics engineered into the P4 programmable data plane system:
 
-| Metric / Parameter Category | Industry Setting / Benchmark | Engineering Purpose & Functional Role |
-| :--- | :--- | :--- |
-| **Data Plane Hardware** | P4-Programmable ASIC / Switch | Implements line-rate packet parsing, stateful table matching, and header modification. |
-| **Network Fabric Capacity** | 10 Gbps Core / 1 Gbps Access | Modeled on high-throughput data center pod and fabric switch interconnects. |
-| **Control Header Overhead** | 8 Bytes total (L2.5 Sandwich) | Features a 1-byte `Type`, 1-byte `Packet_ID`, 1-byte `ACK_ID`, and 5-byte `Success_Check`. |
-| **Local Loss Tracking Window** | 40-Bit Reception Bitmap | Tracks status of 40 most recent packets per link to instantly isolate non-consecutive drops. |
-| **Buffering Architecture** | Loop-Back Recirculation Queues | Holds active packets in switch pipeline loops until link-local ACKs arrive from downstream. |
-| **Multicast Scale (Scenario 3)** | 10 Concurrent Groups (3 Sinks/Group) | High-density concurrent multi-group traffic stress testing multi-tenant data center load. |
-| **Target Protocol Engine** | UFTP-Based Reliable Multicast | Handles end-host payload reassembly without requiring protocol or kernel modifications. |
-| **Simulation Platform** | ns-3 Discrete-Event Engine | Validated across 100 Monte Carlo iterations with 90% statistical confidence verification. |
+| Metric / Parameter Category      | Industry Setting / Benchmark         | Engineering Purpose & Functional Role                                                        |
+| :------------------------------- | :----------------------------------- | :------------------------------------------------------------------------------------------- |
+| **Data Plane Hardware**          | P4-Programmable ASIC / Switch        | Implements line-rate packet parsing, stateful table matching, and header modification.       |
+| **Network Fabric Capacity**      | 10 Gbps Core / 1 Gbps Access         | Modeled on high-throughput data center pod and fabric switch interconnects.                  |
+| **Control Header Overhead**      | 8 Bytes total (L2.5 Sandwich)        | Features a 1-byte `Type`, 1-byte `Packet_ID`, 1-byte `ACK_ID`, and 5-byte `Success_Check`.   |
+| **Local Loss Tracking Window**   | 40-Bit Reception Bitmap              | Tracks status of 40 most recent packets per link to instantly isolate non-consecutive drops. |
+| **Buffering Architecture**       | Loop-Back Recirculation Queues       | Holds active packets in switch pipeline loops until link-local ACKs arrive from downstream.  |
+| **Multicast Scale (Scenario 3)** | 10 Concurrent Groups (3 Sinks/Group) | High-density concurrent multi-group traffic stress testing multi-tenant data center load.    |
+| **Target Protocol Engine**       | UFTP-Based Reliable Multicast        | Handles end-host payload reassembly without requiring protocol or kernel modifications.      |
+| **Simulation Platform**          | ns-3 Discrete-Event Engine           | Validated across 100 Monte Carlo iterations with 90% statistical confidence verification.    |
 
 ---
 
@@ -63,9 +63,9 @@ To avoid heavy out-of-band signaling protocols, the system introduces a minimal 
     Figure 2: In-band Control Header layout inserted between Layer 2 and Layer 3 headers for switch-to-switch loss feedback.
 </div>
 
-* **Type Field (1 Byte):** Differentiates between standard Data, ACK, Piggybacked Data-ACK, Retransmission, and Border Node Null packets.
-* **Link-Local Sequence Tracking (`Packet_ID` & `ACK_ID`):** Maintains independent sequence numbering scoped strictly to individual physical links, avoiding end-to-end sequence space collision.
-* **40-Bit Reception Bitmap (`Success_Check`):** Transmits a 5-byte bitmap encoding the exact arrival status of the last 40 packets up to the current `ACK_ID`. A single reverse ACK fully restores loss history even during burst ACK drops.
+- **Type Field (1 Byte):** Differentiates between standard Data, ACK, Piggybacked Data-ACK, Retransmission, and Border Node Null packets.
+- **Link-Local Sequence Tracking (`Packet_ID` & `ACK_ID`):** Maintains independent sequence numbering scoped strictly to individual physical links, avoiding end-to-end sequence space collision.
+- **40-Bit Reception Bitmap (`Success_Check`):** Transmits a 5-byte bitmap encoding the exact arrival status of the last 40 packets up to the current `ACK_ID`. A single reverse ACK fully restores loss history even during burst ACK drops.
 
 ---
 
@@ -82,9 +82,9 @@ Standard programmable switch ASICs lack arbitrary packet hold timers or deep DRA
     Figure 3: Hop-by-hop loss detection timeline showing localized switch retransmissions and recirculation clearing upon link ACK reception.
 </div>
 
-* **Hardware Loop-Back Processing:** Transmitted packets pass through the Egress Pipeline and loop back into the Ingress Pipeline via dedicated recirculation ports.
-* **Stateful Match-Table Lookups:** While in the recirculation loop, packets are evaluated against an active `loss_list` table populated by reverse ACK bitmaps.
-* **Selective Release & Retransmission:** When a downstream switch confirms packet arrival via bitmap, the packet is cleared from recirculation. If marked as lost, the egress pipeline clones and retransmits the frame instantly across the link.
+- **Hardware Loop-Back Processing:** Transmitted packets pass through the Egress Pipeline and loop back into the Ingress Pipeline via dedicated recirculation ports.
+- **Stateful Match-Table Lookups:** While in the recirculation loop, packets are evaluated against an active `loss_list` table populated by reverse ACK bitmaps.
+- **Selective Release & Retransmission:** When a downstream switch confirms packet arrival via bitmap, the packet is cleared from recirculation. If marked as lost, the egress pipeline clones and retransmits the frame instantly across the link.
 
 ---
 
@@ -92,8 +92,8 @@ Standard programmable switch ASICs lack arbitrary packet hold timers or deep DRA
 
 Because loss recovery occurs entirely within the physical switch hop, end-host application logic remains completely untouched:
 
-* **Out-of-Order Delivery Tolerance:** Reliable multicast layers (like UFTP) process payloads in section blocks, allowing intermediate P4 switches to forward recovered frames out of order without stalling host TCP or UDP stacks.
-* **Zero Host Overhead:** End-host servers do not generate intermediate NACKs or participate in hop-by-hop tracking, freeing server CPU cycles for application execution.
+- **Out-of-Order Delivery Tolerance:** Reliable multicast layers (like UFTP) process payloads in section blocks, allowing intermediate P4 switches to forward recovered frames out of order without stalling host TCP or UDP stacks.
+- **Zero Host Overhead:** End-host servers do not generate intermediate NACKs or participate in hop-by-hop tracking, freeing server CPU cycles for application execution.
 
 ---
 
@@ -125,8 +125,8 @@ In Scenario 3, ten concurrent multicast groups compete for link resources, aggra
     Figure 5: Total completion time for Scenario 3 (10 multicast groups delivering 1 GB) as link loss rates scale from 0.0001 to 0.01.
 </div>
 
-* **Flat Completion Time Scaling:** Under standard UFTP multicast in Scenario 3, completion time inflates significantly as link loss reaches $1\%$. The P4-enabled scheme maintains completely flat completion times across all loss rates.
-* **Multi-Tenant Loss Resilience:** Hop-by-hop retransmission isolates losses locally per link, ensuring that dense concurrent multi-group workloads execute without global tree stalls.
+- **Flat Completion Time Scaling:** Under standard UFTP multicast in Scenario 3, completion time inflates significantly as link loss reaches $1\%$. The P4-enabled scheme maintains completely flat completion times across all loss rates.
+- **Multi-Tenant Loss Resilience:** Hop-by-hop retransmission isolates losses locally per link, ensuring that dense concurrent multi-group workloads execute without global tree stalls.
 
 ---
 
@@ -152,7 +152,7 @@ Evaluating total transmitted packet counts and byte volumes confirms that link-l
     Figure 7: Aggregate transmitted wire volume (in bytes) across the fabric for Scenario 3.
 </div>
 
-* **Wire Overhead Efficiency:** While small switch-to-switch ACKs increase total packet counts (Figure 6), the aggregate data volume (in total bytes, Figure 7) transmitted by the P4 scheme remains nearly identical to traditional multicast even at high loss rates, completely preventing end-to-end NACK storms across core switches.
+- **Wire Overhead Efficiency:** While small switch-to-switch ACKs increase total packet counts (Figure 6), the aggregate data volume (in total bytes, Figure 7) transmitted by the P4 scheme remains nearly identical to traditional multicast even at high loss rates, completely preventing end-to-end NACK storms across core switches.
 
 ---
 
@@ -161,11 +161,13 @@ Evaluating total transmitted packet counts and byte volumes confirms that link-l
 This project demonstrates the power of P4 programmable data planes to solve fundamental multicast scaling bottlenecks. By executing **in-band loss detection** and **recirculation-based local retransmission** directly within switch hardware, the framework eliminates end-to-end recovery delays and guarantees loss-immune performance for multi-recipient data center applications.
 
 ### Key Engineering Takeaways:
+
 1. **Loss-Immune Multicast Performance:** Eliminates completion time inflation across multi-group concurrent workloads (Scenario 3).
 2. **Hardware-Native Buffering:** Utilizes P4 recirculation queues to achieve stateful packet holding without modifying switch ASIC architectures.
 3. **Zero Host Modification:** Operates transparently to endpoints, preserving full compatibility with standard reliable multicast applications.
 
 ### Future Expansion Roadmap:
-* **Tofino ASIC Deployment:** Porting P4_16 pipeline logic to physical Intel Tofino hardware switches for multi-terabit testbed evaluation.
-* **Dynamic Recirculation Queue Sizing:** Incorporating telemetry-driven queue management to dynamically throttle recirculation loop limits during heavy switch port congestion.
-* **SmartNIC Offloading:** Offloading the L2.5 header parsing and bitmap tracking to host SmartNICs (e.g., NVIDIA BlueField) for edge-to-edge hardware acceleration.
+
+- **Tofino ASIC Deployment:** Porting P4_16 pipeline logic to physical Intel Tofino hardware switches for multi-terabit testbed evaluation.
+- **Dynamic Recirculation Queue Sizing:** Incorporating telemetry-driven queue management to dynamically throttle recirculation loop limits during heavy switch port congestion.
+- **SmartNIC Offloading:** Offloading the L2.5 header parsing and bitmap tracking to host SmartNICs (e.g., NVIDIA BlueField) for edge-to-edge hardware acceleration.
