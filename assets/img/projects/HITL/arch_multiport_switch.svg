@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 390" font-family="Inter, Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="390" fill="#ffffff" rx="8"/>
+  <text x="480" y="28" text-anchor="middle" font-size="16" font-weight="700" fill="#0f172a">Multi-Port Switch Fabric (multiple_port_packet_handling): Shared-Memory vs. Port-Based</text>
+
+  <!-- Mode 1 -->
+  <rect x="20" y="48" width="920" height="162" rx="10" fill="#f8fafc" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="36" y="70" font-size="13" font-weight="700" fill="#1e3a8a">Mode 1: Shared Cell Pool (BUFFER_MODE=1, DE25 Default — 128 cells × 128 B = 16 KB)</text>
+
+  <rect x="40" y="88" width="120" height="56" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="100" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">Ports 0–4</text>
+  <text x="100" y="130" text-anchor="middle" font-size="11" fill="#1e40af">1024-bit Ingress</text>
+
+  <rect x="205" y="88" width="160" height="56" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="285" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">Per-Port Skid FIFOs</text>
+  <text x="285" y="130" text-anchor="middle" font-size="11" fill="#1e40af">5× Ingress Queues</text>
+
+  <rect x="415" y="84" width="235" height="64" rx="6" fill="#bfdbfe" stroke="#1d4ed8" stroke-width="2"/>
+  <text x="532" y="109" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e3a8a">Shared Cell Pool RAM</text>
+  <text x="532" y="127" text-anchor="middle" font-size="11" fill="#1e40af">128 × 1024-bit + Free-Cell Queue</text>
+  <text x="532" y="142" text-anchor="middle" font-size="10.5" fill="#1d4ed8">PORT_DROP_ON_FULL=0 (Backpressure)</text>
+
+  <rect x="695" y="88" width="220" height="56" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="805" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="#14532d">RR Arbiter &amp; Egress Demux</text>
+  <text x="805" y="130" text-anchor="middle" font-size="11" fill="#166534">→ packet_processing / Ports 0–4</text>
+
+  <line x1="160" y1="116" x2="200" y2="116" stroke="#1e293b" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="365" y1="116" x2="410" y2="116" stroke="#1e293b" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="650" y1="116" x2="690" y2="116" stroke="#1e293b" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Backpressure & Drop Note -->
+  <path d="M 415 136 L 370 136" fill="none" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arrow-red)"/>
+  <text x="285" y="170" text-anchor="middle" font-size="11" font-weight="600" fill="#b91c1c">Saturation Backpressure → Drops counted in FIFO_DROP32[0..4] (SWITCH_DROP32=0)</text>
+  <text x="285" y="188" text-anchor="middle" font-size="10.5" fill="#475569">Compact M20K footprint (50% on DE25); shared-pool read pacing limits single-port egress to 57.54 Gbps</text>
+
+  <!-- Mode 0 -->
+  <rect x="20" y="226" width="920" height="146" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.8"/>
+  <text x="36" y="248" font-size="13" font-weight="700" fill="#334155">Mode 0: Port-Based Dedicated Buffers (BUFFER_MODE=0, High-BRAM Variant)</text>
+
+  <rect x="40" y="268" width="120" height="56" rx="6" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+  <text x="100" y="292" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">Ports 0–4</text>
+  <text x="100" y="310" text-anchor="middle" font-size="11" fill="#475569">1024-bit Ingress</text>
+
+  <rect x="235" y="268" width="380" height="56" rx="6" fill="#e2e8f0" stroke="#475569" stroke-width="1.5"/>
+  <text x="425" y="292" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">5× Dedicated Per-Port Packet RAMs (M20K)</text>
+  <text x="425" y="310" text-anchor="middle" font-size="11" fill="#334155">Independent per-port storage; eliminates shared-pool read-arbitration bubbles</text>
+
+  <rect x="695" y="268" width="220" height="56" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="805" y="292" text-anchor="middle" font-size="12" font-weight="700" fill="#14532d">RR Arbiter &amp; Egress Demux</text>
+  <text x="805" y="310" text-anchor="middle" font-size="11" fill="#166534">→ packet_processing / Ports 0–4</text>
+
+  <line x1="160" y1="296" x2="230" y2="296" stroke="#1e293b" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <line x1="615" y1="296" x2="690" y2="296" stroke="#1e293b" stroke-width="1.8" marker-end="url(#arrow)"/>
+  <text x="425" y="352" text-anchor="middle" font-size="10.5" fill="#475569">Higher M20K utilization (87% vs. 73% in full HITL build); 1-beat/cycle sustained read throughput</text>
+</svg>
