@@ -28,15 +28,15 @@ _(RTL and verification scripts are maintained in a private repository; sanitized
 ## 2. System Architecture & Clock Domains
 
 <div class="row">
-    <div class="col-sm-6 mt-3 mt-md-0">
-        {% include figure.liquid loading="eager" path="assets/img/projects/HITL/figure1.png" title="Conceptual Block Diagram" class="img-fluid rounded z-depth-1" %}
+    <div class="col-sm-12 mt-3">
+        {% include figure.liquid loading="eager" path="assets/img/projects/HITL/figure1.png" title="Conceptual Block Diagram" class="img-fluid rounded z-depth-1" zoomable=true %}
     </div>
-    <div class="col-sm-6 mt-3 mt-md-0">
-        {% include figure.liquid loading="eager" path="assets/img/projects/HITL/figure2.png" title="Physical Laboratory Hardware Setup" class="img-fluid rounded z-depth-1" %}
+    <div class="col-sm-12 mt-3">
+        {% include figure.liquid loading="eager" path="assets/img/projects/HITL/figure2.png" title="Physical Laboratory Hardware Setup" class="img-fluid rounded z-depth-1" zoomable=true %}
     </div>
 </div>
 <div class="caption">
-    Figure 1 (left): End-to-end multi-vendor data pipelines and 156.25 MHz SerDes clock distribution. Figure 2 (right): Physical DE25 ↔ KU5P hardware-in-the-loop testbench.
+    Figure 1 (top): End-to-end multi-vendor data pipelines and 156.25 MHz SerDes clock distribution. Figure 2 (bottom): Physical DE25 ↔ KU5P hardware-in-the-loop testbench.
 </div>
 
 - **DE25 5-Port Switch Fabric (Agilex 5 — 400 MHz Datapath / 100 MHz Control):**
