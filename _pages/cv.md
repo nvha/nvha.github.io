@@ -12,11 +12,21 @@ toc:
 ---
 
 <style>
-  .cv .date-column ul,
-  .cv .date-column li,
-  .cv table.table-cv td:first-child ul,
-  .cv table.table-cv td:first-child li {
+  .list-group-item,
+  .date-column,
+  .date-column ul,
+  .date-column li,
+  table.table-cv td:first-child,
+  table.table-cv td:first-child ul,
+  table.table-cv td:first-child li {
     list-style: none !important;
+    list-style-type: none !important;
     padding-left: 0 !important;
+  }
+  .list-group-item::marker,
+  .date-column li::marker,
+  table.table-cv td:first-child li::marker {
+    content: none !important;
+    display: none !important;
   }
 </style>
