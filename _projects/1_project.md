@@ -1,7 +1,7 @@
 ---
 layout: page
-title: 400 Gbps-Class Multi-Vendor FPGA Switch & Inline Packet Filter
-description: "Timing-closed 400 MHz (409.6 Gbps) 5-port Ethernet switch and inline L2/L3/VLAN/QinQ filter on Intel Agilex 5 bridged live to AMD Kintex UltraScale+ over 2.5GBASE-X SerDes and PCIe Gen3 x4 XDMA. <br><br>**Keywords:** FPGA Architecture, SystemVerilog, 400 MHz Timing Closure, Packet Switching & Filtering, VLAN/QinQ, SerDes, PCIe Gen3 x4 DMA, APB3 CSRs, HW/SW Co-Design, HITL"
+title: Multi-Vendor FPGA Ethernet Switch, Inline Packet Filter & HITL Platform
+description: "Timing-closed 400 MHz 5-port Ethernet switch (1024-bit internal fabric) and 58-cycle (145 ns) inline L2/L3/VLAN/QinQ filter on Intel Agilex 5 bridged live to AMD Kintex UltraScale+ over 2.5GBASE-X SerDes and PCIe Gen3 x4 XDMA — hardware-verified up to 57.54 Gbps frame-level egress under 5→1 overload (0-delta drop conservation), 182.5–312.5 ns measured port-to-port latency, and 58.39M-frame zero-error soak. <br><br>**Keywords:** FPGA Architecture, SystemVerilog, 400 MHz Timing Closure, Packet Switching & Filtering, VLAN/QinQ, SerDes, PCIe Gen3 x4 DMA, APB3 CSRs, HW/SW Co-Design, HITL"
 img: assets/img/projects/HITL/figure2.png
 importance: 1
 category: "FPGA & Hardware Acceleration"
@@ -10,67 +10,186 @@ related_publications: false
 
 ## 1. Executive Summary
 
-Heterogeneous multi-vendor field-programmable gate array (FPGA) environments present significant physical and logical alignment challenges for high-throughput, low-latency inter-chip communication. This project presents a timing-closed, hardware-verified **5-port 2.5GBASE-X Ethernet packet switch, inline L2/L3/VLAN/QinQ filter, and Hardware-in-the-Loop (HITL) link emulation platform** bridging an **Intel Agilex 5 FPGA (Terasic DE25-Standard)** and an **AMD/Xilinx Kintex UltraScale+ FPGA (KU5P)**.
+Full-lifecycle RTL design, timing closure, and live silicon verification of a **5-port 1024-bit Ethernet switch, inline L2/L3/VLAN/QinQ packet filter, and multi-vendor Hardware-in-the-Loop (HITL) platform** bridging an **Intel Agilex 5 (Terasic DE25-Standard)** and an **AMD/Xilinx Kintex UltraScale+ (KU5P)** over 2.5GBASE-X SerDes and PCIe Gen3 x4 XDMA.
 
-The physical link utilizes an external Texas Instruments LMK62E2 low-jitter oscillator delivering a **156.25 MHz** reference clock to lock heterogeneous SerDes transceivers across vendors. On the DE25, a **1024-bit @ 400 MHz** switch fabric (yielding **409.6 Gbps** internal pipeline capacity) feeds a deterministic **58-cycle** inline packet-processing pipeline (`header_deparser` → `header_align_fifo` → `packet_filtering` → `header_parser`). On the KU5P, a bi-directional **PCIe Gen3 x4 XDMA** (C2H + H2C) ↔ **2.5G SFP** transport streams frames between host memory and the live SerDes link.
+| Engineering Dimension | Measured Hardware / Post-Fit Sign-Off Result |
+| :--- | :--- |
+| **FPGAs & Toolchains** | Intel Agilex 5 (`A5ED013BB32AE4SCS`, Quartus Prime Pro 25.3.1) ↔ AMD Kintex UltraScale+ (`xcku5p`, Vivado 2026.2) |
+| **400 MHz Timing Closure** | **0 failing paths, 0 critical warnings** — DE25 HITL **WNS +0.155 ns** (400 MHz); DE25 Bench `g2`/`g3` **+0.043 / +0.002 ns**; KU5P **WNS +0.154 ns** across 312.5 / 400 / 250 MHz |
+| **Silicon Utilization** | DE25 HITL: **31,590 ALMs (68%)**, 226 M20K (63%) · DE25 5-Port Bench (`g3`): **22,882 ALMs (49%)**, 180 M20K (50%) · KU5P: **39,068 Regs (9.0%)**, 104 BRAM (21.7%) |
+| **Measured Throughput** | **57.54 Gbps frame-level (56.02 Gbps payload)** single-port egress under 5→1 overload on DE25 (1024-bit @ 400 MHz raw bus = 409.6 Gbps, bound by `BUFFER_MODE=1` shared-pool read pacing); live external I/O over **2.5GBASE-X SerDes + PCIe Gen3 x4 XDMA** |
+| **Measured Latency** | **58 cycles (145 ns)** inline pipeline (`20 + 9 + 29`); **73–125 cycles (182.5–312.5 ns)** hardware-timestamped full-switch port-to-port (100–1400 B, **0 jitter** unloaded; bounded **1.485 / 1.940 µs** max under 5→1 overload) |
+| **Hardware Stress Proof** | **51/51** 5→1 overload (**exact `delta = 0` frame conservation**, 0 verify err) · **25/25** corrupt-frame injection (**1,000,335 bad IPv4 csum dropped, 0 leaked**) · **58.39M-frame** 5-min soak (0 err/drops) · **15/15** live 2-board L2/L3/VLAN/QinQ rewrites |
+
+*(RTL and verification scripts are maintained in a private repository; sanitized STA/benchmark logs, RTL microarchitecture diagrams, and live Web GUI captures are provided in the Appendices below, and full artifacts are available upon request.)*
 
 ---
 
-## 2. End-to-End Architecture & Clock Domains
+## 2. System Architecture & Clock Domains
 
 <div class="row">
-    <div class="col-sm mt-3 mt-md-0">
+    <div class="col-sm-6 mt-3 mt-md-0">
         {% include figure.liquid loading="eager" path="assets/img/projects/HITL/figure1.png" title="Conceptual Block Diagram" class="img-fluid rounded z-depth-1" %}
     </div>
-</div>
-<div class="caption">
-    Figure 1: Conceptual system block diagram illustrating end-to-end data pipelines, physical interconnects, and external SerDes clock distribution.
-</div>
-
-<div class="row">
-    <div class="col-sm mt-3 mt-md-0">
+    <div class="col-sm-6 mt-3 mt-md-0">
         {% include figure.liquid loading="eager" path="assets/img/projects/HITL/figure2.png" title="Physical Laboratory Hardware Setup" class="img-fluid rounded z-depth-1" %}
     </div>
 </div>
 <div class="caption">
-    Figure 2: Physical laboratory hardware-in-the-loop setup demonstrating inter-board coaxial differential cabling and form-factor converters.
+    Figure 1 (left): End-to-end multi-vendor data pipelines and 156.25 MHz SerDes clock distribution. Figure 2 (right): Physical DE25 ↔ KU5P hardware-in-the-loop testbench.
 </div>
 
-* **DE25 5-Port Switch Fabric (1024-bit @ 400 MHz = 409.6 Gbps):**
-  * **Port 0:** HPS ARM + 256-bit duplex mSGDMA (`h2f` / `f2h`).
-  * **Port 1:** GTS CH3 (XTS SMA `J9/J11` TX, `J10/J12` RX) ↔ KU5P 2.5GBASE-X link.
-  * **Port 2:** GTS CH2 (XTS SMA `J13/J15` TX, `J14/J16` RX) independent 2.5G port.
-  * Buffered via per-port 8-beat skid FIFOs and a 4 KB shared cell pool (`MAX_FRAME_BYTES = 2048`).
-* **58-Cycle Inline Packet-Processing Pipeline:**
-  1. **`header_deparser` (13 cycles):** Extracts L2 MAC, 802.1Q/QinQ VLAN tags, EtherType, and IPv4 headers while evaluating FCS/IPv4 checksums.
-  2. **`header_align_fifo` (20 cycles):** Store-and-forward alignment releasing five FIFOs together after the FCS/checksum verdict.
-  3. **`packet_filtering` (9 cycles):** 8-rule L2/L3/VLAN/QinQ/16-port-ingress filter with per-side wildcard masks (`((data ^ match) & ~wild) == 0`) and priority-encoded action/rewrite bundle.
-  4. **`header_parser` (29 cycles):** Applies dynamic MAC/IPv4/802.1Q/QinQ insert, edit, or remove rewrites with automatic frame-length adjustment, IPv4 header checksum recomputation, and Ethernet FCS generation.
-* **KU5P Bi-Directional PCIe ↔ SFP Transport:**
-  * **RX (SFP → PC):** 2.5G GTY PCS (8-bit GMII @ 312.5 MHz) → `avalon_SP_cdc` (8→1024) → optional deparser @ 400 MHz → `avalon_PS_cdc` (1024→128) → 64 KB FIFO → XDMA C2H (128-bit @ 250 MHz).
-  * **TX (PC → SFP):** XDMA H2C (128-bit @ 250 MHz) → `1024×145` async FIFO → GMII TX framer @ 312.5 MHz → GTY PCS → SFP.
-* **HW/SW Control Plane:** HPS `lwhps2fpga` → custom `apb_pd_bridge` (APB3 CSRs at `0x2000_0100`) with full rule/mask/action readback and match-vector debug, driven by a unified Python/HTTP/JSON Web GUI and `filter_config` daemon.
+* **DE25 5-Port Switch Fabric (Agilex 5 — 400 MHz Datapath / 100 MHz Control):**
+  * **Ports:** 5 homogeneous 1024-bit ports (`multiple_port_packet_handling`). The 2-board HITL build wires **Port 0** to HPS ARM 256-bit duplex mSGDMA (`h2f`/`f2h`) and **Ports 1–2** to 2.5GBASE-X GTS lanes (`CH3`/`CH2`, locked via external TI LMK62E2 **156.25 MHz** refclk); the on-chip benchmark build drives all **5 ports (0–4)** concurrently at 1024-bit @ 400 MHz.
+  * **Shared-Pool Buffering & Backpressure:** Per-port ingress skid FIFOs feed a 128-cell × 128 B (**16 KB**) shared cell pool (`BUFFER_MODE=1`, `PORT_DROP_ON_FULL=0`). Under saturation, the shared pool backpressures cleanly so drops occur deterministically in the ingress FIFOs (`FIFO_DROP32[0..4]`, `SWITCH_DROP32=0`); shared-pool inter-beat read pacing sets the single-port ceiling at 57.54 Gbps (~5 cycles per additional 128 B beat).
+* **58-Cycle (145 ns) Inline Packet-Processing Pipeline (@ 400 MHz, SOP → SOP):**
+  1. **`header_deparser` (13 cyc, inside 20-cyc align window):** Extracts MAC, 802.1Q/QinQ VLAN, EtherType, and IPv4 fields; verifies IPv4 header checksum (and optional FCS when `CHECK_FCS=1`).
+  2. **`header_align_fifo` (20 cyc from SOP, `REL_DELAY=19+1`):** Store-and-forward alignment releasing 5 parallel header/payload FIFOs together once checksum verdicts settle.
+  3. **`packet_filtering` (9 cyc, overlapped with parser-copy hold):** 8-rule priority-encoded L2/L3/VLAN/QinQ filter with per-side wildcard masks (`((data ^ match) & ~wild) == 0`). Filter IP supports up to **16 ingress ports** (4-bit mask; 5 ports active on DE25).
+  4. **`header_parser` (29 cyc):** Dynamic MAC/IPv4/802.1Q/QinQ insert/edit/remove rewrites (`pulse | held` latch until EOP), automatic frame-length adjustment, IPv4 checksum recomputation, and Ethernet FCS generation (`ADD_FCS=1`).
+  * *Latency Reconciliation:* `20` (align window covering 13c deparser) + `9` (filter) + `29` (parser) = **58 cycles (145 ns)** pipeline; full switch adds ingress FIFO + shared-pool arbitration (**73–125 cycles = 182.5–312.5 ns** hardware-measured across 100–1400 B).
+* **KU5P Bi-Directional PCIe ↔ 2.5G SFP Transport (Kintex UltraScale+ — Multi-Clock Closed):**
+  * **RX (SFP → Host):** 2.5G GTY PCS (8-bit GMII @ **312.5 MHz**) → `avalon_SP_cdc` (8→1024) → optional deparser @ **400 MHz** → `avalon_PS_cdc` (1024→128) → 64 KB FIFO → PCIe Gen3 x4 XDMA C2H (128-bit @ **250 MHz**).
+  * **TX (Host → SFP):** XDMA H2C (128-bit @ **250 MHz**) → `1024×145` async CDC FIFO → GMII TX framer @ **312.5 MHz** → GTY PCS → SFP.
+* **HW/SW Control Plane:** HPS `lwhps2fpga` → `apb_pd_bridge` (APB3 CSRs at `0x2000_0100`, **100 MHz**) exposing rule/mask/action readback, match-vector debug, and hardware latency/drop telemetry to a Python/HTTP/JSON Web GUI and `filter_config` daemon.
 
 ---
 
-## 3. Hardware Component Inventory
+## 3. Timing Closure, Utilization & Hardware Verification
+
+### 3.1 Post-Fit Static Timing Sign-Off & Silicon Utilization
+
+| Build / Target | Utilization | Post-Fit STA Sign-Off (Fixed Seed, 0 Unconstrained Paths) |
+| :--- | :--- | :--- |
+| **DE25 2-Board HITL (Quartus 25.3.1)** | **31,590 / 46,800 ALMs (68%)**, 226 / 358 M20K (63%) | **400 MHz WNS +0.155 ns** (TNS 0, 0 failing; persistent QSPI boot verified) |
+| **DE25 5-Port Bench `g2` (Quartus 25.3.1)** | **22,437 / 46,800 ALMs (48%)**, 178 / 358 M20K (50%) | **400 MHz Setup WNS +0.043 ns / Hold +0.007 ns** (worst Hold 0.000 ns on 100 MHz; 0 CW) |
+| **DE25 5-Port Bench `g3` (Quartus 25.3.1)** | **22,882 / 46,800 ALMs (49%)**, 180 / 358 M20K (50%) | **400 MHz Setup WNS +0.002 ns** (Fmax 400.32 MHz) / Hold 0.000 ns (TNS 0, 0 err, 0 CW) |
+| **KU5P PCIe ↔ 2.5G SFP (Vivado 2026.2)** | **39,068 registers (9.0%)**, 104 BRAM (21.7%) | **WNS +0.154 ns**, WHS +0.010 ns across 312.5 / 400 / 250 MHz (0 err, 0 CW) |
+
+### 3.2 Live Hardware & Simulation Verification Summary
+
+| Verification Suite (Build) | Result | Key Measured Hardware Proof |
+| :--- | :---: | :--- |
+| **5→1 Full-Rate Overload** (`g3`, `benchmark_overload_test.py`) | **51/51 PASS** | 6 cases (100/1400 B × gap 0/4/16, 2 s/case): **57.54 Gbps** frame-level / **56.02 Gbps** payload (1400 B) and **44.18 / 32.01 Gbps** (100 B, incl. 38 B L2/IPv4/FCS, excl. preamble/IFG); **exact frame conservation (`delta = 0` all 6)**: `5×G = VERIFY_OK[0] + ΣFIFO_DROP32`; **`VERIFY_ERR = 0`**; clean recovery to 80 Mbps/flow. |
+| **Corrupt-Frame Injection** (`g3`, `benchmark_negative_tests.py`) | **25/25 PASS** | `CHECK_FCS=0, ADD_FCS=1` — **Bad IPv4 csum:** `VERIFY_OK = 0` (0 leaked), `PROC_DROP = 1,000,335` (`= 5×G`). **Corrupt payload (valid IPv4 hdr):** egress verifier catches all `VERIFY_ERR = 200,098`/port (5/5). **Recovery:** `VERIFY_OK = 200,076`/port, 0 err. |
+| **HW-Timestamped Latency** (`g3`, `benchmark_latency_test.py`) | **74/74 PASS** | Timestamped `Port 0 ingress SOP → bench_frame_verify egress SOP`: unloaded `0→1` & `5→1` contention **73 / 73 / 85 / 100 / 125 cyc (182.5–312.5 ns)** for 100–1400 B (**0 jitter**); full-rate 5→1 overload **73–594 cyc (1.485 µs)** @ 100 B, **125–776 cyc (1.940 µs)** @ 1400 B. |
+| **5-Min Multi-Port Soak & Fan-In** (`g2`, `benchmark_test.py` + `filter_tests.py`) | **44/44 & 68/68 PASS** | **58,392,985 frames verified byte-for-byte** (incl. parser-generated FCS) across 5 flows × 5 sizes (60 s/size, 400 Mbps payload, 0 err/drops); 8 routing/fan-in cases incl. **5→1** (2.50M frames) & **5→3** (`[2×G, 2×G, 1×G, 0, 0]`). (`g3` also passed 44/44 regression.) |
+| **2-Board DE25 ↔ KU5P & Loopbacks** (`hw_test_rules.py`, `hw_test_loopback.py`) | **15/15 & 16/16 PASS** | Live SerDes + PCIe XDMA MAC/IPv4 rewrites, 802.1Q/QinQ insert/edit/remove, DROP, L2 fwd, 1 kB Mode-0 C2H; CH3 SMA loopback **16/16**; GTS loopback **290,384/290,384** (0 err); HPS mSGDMA **335/335** (0 drops). |
+| **Verilator 5.032 Regressions** | **ALL PASS** | `sim/filtering` **43 checks (0 err)**; `sim/packet_processing` **13/13** + `tb_stress` **8/8**; `sim/ku5p_tx` **5/5**; `sim/benchmark_tb` **PASS** (latency, negative A/B/C, gap=0). |
+
+* **Verification Boundaries:** On-chip benchmark suites run with `CHECK_FCS=0, ADD_FCS=1` on untagged Ethernet + IPv4 frames (constant payload, ingress-port rules), while VLAN/QinQ and header rewrites are verified on the live 2-board DE25 ↔ KU5P link. Timing margin on the `g3` benchmark build is tight (`+0.002 ns` setup, fixed seed) vs. `+0.155 ns` on the 2-board HITL build; ingress bad-FCS injection (`CHECK_FCS=1`), mixed-size traffic, and multi-seed timing optimization remain optional follow-ups.
+
+---
+
+## Appendix A: RTL Microarchitecture Block Diagrams
+
+<div class="row">
+    <div class="col-sm mt-3 mt-md-0">
+        {% include figure.liquid loading="lazy" path="assets/img/projects/HITL/arch_main_top.svg" title="Main Top Architecture" class="img-fluid rounded z-depth-1" %}
+    </div>
+</div>
+<div class="caption">
+    Figure A1: Main Top (<code>packet_switch_top</code> / <code>packet_switch_de25_top</code>) — 100 MHz APB3 control plane, 5× 1024-bit @ 400 MHz switch fabric, and 58-cycle inline packet-processing loop.
+</div>
+
+<div class="row">
+    <div class="col-sm mt-3 mt-md-0">
+        {% include figure.liquid loading="lazy" path="assets/img/projects/HITL/arch_multiport_switch.svg" title="Multi-Port Switch Fabric" class="img-fluid rounded z-depth-1" %}
+    </div>
+</div>
+<div class="caption">
+    Figure A2: Multi-Port Switch Fabric (<code>multiple_port_packet_handling</code>) — Mode 1 Shared Cell Pool (<code>BUFFER_MODE=1</code>, 128 cells × 128 B with backpressure) vs. Mode 0 Port-Based Dedicated Packet RAMs.
+</div>
+
+<div class="row">
+    <div class="col-sm mt-3 mt-md-0">
+        {% include figure.liquid loading="lazy" path="assets/img/projects/HITL/arch_header_deparser.svg" title="Header Deparser" class="img-fluid rounded z-depth-1" %}
+    </div>
+</div>
+<div class="caption">
+    Figure A3: Header Deparser (<code>header_deparser</code>, 13 cycles inside the 20-cycle <code>header_align_fifo</code> window) — parallel L2/VLAN/QinQ extraction, IPv4 checksum check, optional FCS check, and header stripping.
+</div>
+
+<div class="row">
+    <div class="col-sm mt-3 mt-md-0">
+        {% include figure.liquid loading="lazy" path="assets/img/projects/HITL/arch_packet_filtering.svg" title="Packet Filtering" class="img-fluid rounded z-depth-1" %}
+    </div>
+</div>
+<div class="caption">
+    Figure A4: Packet Filtering (<code>packet_filtering</code>, 9 cycles overlapped with parser-copy hold) — 8-rule parallel Ethernet, IPv4/proto, and 16-port ingress mask engines feeding the priority encoder and APB3 debug.
+</div>
+
+<div class="row">
+    <div class="col-sm mt-3 mt-md-0">
+        {% include figure.liquid loading="lazy" path="assets/img/projects/HITL/arch_header_parser.svg" title="Header Parser" class="img-fluid rounded z-depth-1" %}
+    </div>
+</div>
+<div class="caption">
+    Figure A5: Header Parser (<code>header_parser</code>, 29 cycles) — dynamic MAC/IPv4/802.1Q/QinQ rewrite mux, IPv4 header checksum recomputation, and Ethernet FCS generation.
+</div>
+
+---
+
+## Appendix B: Live HW/SW Control-Plane Web GUI Demo
+
+The Python/HTTP/JSON Web GUI drives DE25 HPS APB3 CSRs (`0x2000_0100`) and KU5P PCIe XDMA streams for interactive TX injection, live 8-rule filter/rewrite programming, and real-time RX packet inspection:
+
+<div class="row">
+    <div class="col-sm-4 mt-3 mt-md-0">
+        {% include figure.liquid loading="lazy" path="assets/img/projects/HITL/GUI_WEB_TX.png" title="Web GUI — TX Frame Configuration" class="img-fluid rounded z-depth-1" %}
+    </div>
+    <div class="col-sm-4 mt-3 mt-md-0">
+        {% include figure.liquid loading="lazy" path="assets/img/projects/HITL/GUI_WEB_FILTER.png" title="Web GUI — APB3 Filter & Header-Rewrite Rules" class="img-fluid rounded z-depth-1" %}
+    </div>
+    <div class="col-sm-4 mt-3 mt-md-0">
+        {% include figure.liquid loading="lazy" path="assets/img/projects/HITL/GUI_WEB_RX.png" title="Web GUI — Live RX Packet Capture & Checksum Verdicts" class="img-fluid rounded z-depth-1" %}
+    </div>
+</div>
+<div class="caption">
+    Figure B1: Live Web GUI control plane — (left) TX Ethernet/IPv4/VLAN/QinQ frame builder, (center) APB3 8-rule filter & rewrite editor with wildcard masks and match-vector debug, and (right) live RX capture table with Ethernet FCS and IPv4 checksum (IPC) badges.
+</div>
+
+---
+
+## Appendix C: Sanitized STA & Hardware Verification Excerpts
+
+### C.1 DE25 5-Port Benchmark (`g3`) Post-Fit STA Summary (Quartus Prime Pro 25.3.1)
+
+| Clock Domain | Setup WNS (ns) | Hold WNS (ns) | Fmax (MHz) | Failing Paths |
+| :--- | :---: | :---: | :---: | :---: |
+| `outclk400` (400 MHz) | `+0.002` | `0.000` | `400.32` | `0` |
+| `outclk100` (100 MHz) | `+2.728` | `0.000` | — | `0` |
+
+### C.2 On-Board Hardware Latency (`g3`, `sw/benchmark_latency_test.py` — 74/74 PASS)
+*Measurement points: `Port 0 ingress SOP` (`packet_switch_top`) → `egress SOP` (`bench_frame_verify`).*
+
+| Payload Size | Unloaded `0→1` (cyc / ns) | `5→1` Contention (cyc / ns) | `5→1` Full-Rate Overload Min..Max (cyc / µs) |
+| :---: | :---: | :---: | :---: |
+| **100 B** | `73` / `182.5 ns` | `73` / `182.5 ns` | `73 .. 594` (`1.485 µs`) |
+| **200 B** | `73` / `182.5 ns` | `73` / `182.5 ns` | — |
+| **400 B** | `85` / `212.5 ns` | `85` / `212.5 ns` | — |
+| **800 B** | `100` / `250.0 ns` | `100` / `250.0 ns` | — |
+| **1400 B** | `125` / `312.5 ns` | `125` / `312.5 ns` | `125 .. 776` (`1.940 µs`) |
+
+### C.3 On-Board `5→1` Overload, Negative Injection & 5-Min Soak Summary
+
+| Suite (Build) | Result | Key Measured Hardware Proof |
+| :--- | :---: | :--- |
+| **Overload 1400 B (`g3`)** | **51/51 PASS** | `57.54 Gbps` frame-level (`56.02 Gbps` payload) on `dst0`, `delta = 0`, `ERR = 0` |
+| **Overload 100 B (`g3`)** | **51/51 PASS** | `44.18 Gbps` frame-level (`32.01 Gbps` payload) on `dst0`, `delta = 0`, `ERR = 0` |
+| **Bad IPv4 Csum (`g3`)** | **25/25 PASS** | `VERIFY_OK = 0` (0 leaked), `PROC_DROP = 1,000,335` (`= 5×G`), `ERR = 0` |
+| **Corrupt Payload (`g3`)** | **25/25 PASS** | `CHECK_FCS=0`: egress verifier catches all `VERIFY_ERR = 200,098`/port (`5/5`) |
+| **5-Min Soak (`g2`)** | **44/44 PASS** | `58,392,985` frames verified byte-for-byte, `0` ERR / SW / FIFO drops |
+
+---
+
+## Appendix D: Physical Hardware Component BOM
 
 | Component Category | Device / Part Model | Vendor / Model ID | Primary Functional Role & Interconnect |
 | :--- | :--- | :--- | :--- |
-| **Switch & Filter Platform** | Terasic DE25-Standard | Intel Agilex 5 (`A5ED013BB32AE4SCS`) | Executes 400 MHz 5-port switch fabric, 58-cycle L2/L3/VLAN/QinQ filter, and HPS APB3 control. |
+| **Switch & Filter Platform** | Terasic DE25-Standard | Intel Agilex 5 (`A5ED013BB32AE4SCS`) | Executes 400 MHz 5-port switch fabric, 145 ns L2/L3/VLAN/QinQ filter, and HPS APB3 control. |
 | **High-Speed Breakout** | Terasic HSMC-XTS | Terasic | Adapts HSMC bank 1A GTS transceiver lanes to coaxial SMA ports (`J9–J16`). |
-| **Clock Reference Source** | LMK62E2-156M25EVM | Texas Instruments | Generates differential 156.25 MHz low-jitter reference clock for SerDes PLL locking. |
+| **Clock Reference Source** | LMK62E2-156M25EVM | Texas Instruments | Generates differential 156.25 MHz low-jitter reference clock for cross-vendor SerDes PLL locking. |
 | **Coaxial to SFP+ Adapter** | TE0422-03 Module | Trenz Electronic | Adapts 4x SMA differential coax cables (2x TX, 2x RX) to an SFP+ footprint. |
 | **Form-Factor Adapter** | WADQS-28-MEL | 10GTek | Passive adapter converting SFP+ to QSFP28 form factor for KU5P ingress/egress. |
 | **PCIe ↔ SFP Platform** | RK-XCKU5P-F V1.2 | OpenSourceSDRLab (`xcku5p-ffvb676-2-i`) | Receives/transmits 2.5GBASE-X streams via GTY PCS and bridges to host via PCIe Gen3 x4 XDMA. |
-
----
-
-## 4. Silicon Utilization, Timing Closure & Verification
-
-| Target / Suite | Measured Result |
-| :--- | :--- |
-| **DE25 (Quartus Prime Pro 25.3.1)** | **31,590 / 46,800 ALMs (68%)**, 226 / 358 RAM blocks (63%), **400 MHz WNS +0.155 ns** (TNS 0, 0 failing paths; persistent QSPI boot verified) |
-| **KU5P (Vivado 2026.2)** | **39,068 registers (9.00%)**, 104 BRAM (21.67%), **WNS +0.099 ns**, WHS +0.010 ns (0 errors, 0 critical warnings) |
-| **Verilator 5.032 Regressions** | `sim/filtering` **43 checks, 0 errors**; `sim/packet_processing` **13/13 PASS** + `tb_stress` **8/8 PASS**; `sim/ku5p_tx` **5/5 PASS** |
-| **Live DE25 ↔ KU5P Suite (`hw_test_rules.py`)** | **15/15 PASS** (MAC/IPv4 rewrites, 802.1Q/QinQ insert/edit/remove, explicit DROP, and unmatched L2 forwarding across physical SerDes links) |

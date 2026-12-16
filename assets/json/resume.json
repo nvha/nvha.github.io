@@ -208,24 +208,24 @@
   "references": [],
   "projects": [
     {
-      "name": "High-Speed Hardware-in-the-Loop (HITL) Link Emulation",
-      "summary": "Architected a multi-vendor HITL emulation system bridging Intel Agilex 5 and Xilinx Kintex UltraScale+ FPGAs over HSMC-XTS and PCIe 3.0x4 interfaces.",
+      "name": "Multi-Vendor FPGA Ethernet Switch, Inline Packet Filter & HITL Platform",
+      "summary": "Timing-closed 400 MHz 5-port Ethernet switch (1024-bit internal fabric) and 58-cycle inline L2/L3/VLAN/QinQ filter on Intel Agilex 5 bridged live to AMD Kintex UltraScale+ over 2.5GBASE-X SerDes and PCIe Gen3 x4 XDMA.",
       "highlights": [
-        "Designed an ultra-wide 1024-bit datapath operating at 156.25/312.5 MHz (up to 320 Gbps pipeline capacity).",
-        "Integrated high-throughput PCIe DMA streaming."
+        "Hardware-verified up to 57.54 Gbps frame-level egress under 5->1 overload (0-delta drop conservation), 182.5-312.5 ns port-to-port latency, and 58.39M-frame zero-error soak.",
+        "Closed timing at 400 MHz on Intel Agilex 5 DE25 (WNS +0.155 ns) and AMD Kintex UltraScale+ KU5P (WNS +0.099 ns)."
       ],
       "startDate": "2026-04-01",
-      "endDate": "2026-07-30"
+      "endDate": "2026-12-01"
     },
     {
-      "name": "Real-Time AWGN Hardware Generator",
-      "summary": "Designed 512-bit wide AXI-Stream datapaths achieving 375MHz+ on Intel Agilex 7 and Xilinx FPGAs.",
+      "name": "Multi-Stream Shared-Core AWGN FPGA Emulator",
+      "summary": "High-speed, multi-stream AWGN FPGA emulator verified on Intel Agilex 5 DE25 (portable RTL for AMD Kintex UltraScale+) using a single shared processing core and shared memory for up to 64 concurrent streams.",
       "highlights": [
-        "Implemented APB interfaces for dynamic C/C++ SDN software control.",
-        "Automated TCL synthesis and build flows."
+        "Slashed footprint to 18,543 ALMs and 38 physical DSPs while closing 375 MHz (+0.106 ns) and 400 MHz STA (+0.001 ns, 413.56 MHz Fmax ceiling).",
+        "Verified across a 74 dB SNR range (-33 to +41 dB) with APB3 CSRs and Linux HPS UIO C drivers."
       ],
       "startDate": "2025-09-01",
-      "endDate": "2026-02-28"
+      "endDate": "2026-04-01"
     },
     {
       "name": "Programmable Data Plane (P4) for Telemetry & Loss Mitigation",

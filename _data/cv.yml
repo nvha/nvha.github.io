@@ -70,12 +70,12 @@ cv:
           - "Closed timing at 400 MHz on DE25 (Quartus WNS +0.155 ns, 31,590 ALMs) and on KU5P (Vivado WNS +0.099 ns), with HPS APB3 CSRs, Verilator regressions, and 15/15 PASS live hardware acceptance."
 
       - name: Multi-Stream Shared-Core AWGN FPGA Emulator
-        summary: High-speed, multi-stream AWGN FPGA emulator using a single shared processing core and shared memory for up to 64 concurrent streams (38 DSPs, 394.01 MHz Fmax, 74 dB SNR range).
+        summary: High-speed, multi-stream AWGN FPGA emulator using a single shared processing core and shared memory for up to 64 concurrent streams (38 DSPs, 400 MHz STA / 413.56 MHz Fmax, 74 dB SNR range).
         start_date: "2025-09"
         end_date: "2026-04"
         highlights:
           - "Architected a high-speed, multi-stream AWGN FPGA emulator (Intel Agilex 5 DE25 & AMD Kintex UltraScale+) using a single shared processing core and shared memory for up to 64 concurrent streams, slashing footprint to 18,543 ALMs and 38 physical DSP blocks (67/76 fully registered)."
-          - "Closed timing at 375 MHz (+0.106 ns WNS, 394.01 MHz Fmax) with a 61-cycle Q2.14 pipeline and 2-FF reset CDC, verified over 10M samples across a 74 dB SNR range (-33 to +41 dB, 0.287 dB max error; 0.0061 dB 8-ch max error), with Linux HPS UIO C drivers."
+          - "Closed timing at 375 MHz (+0.106 ns WNS) and 400 MHz STA (+0.001 ns, 413.56 MHz Fmax ceiling) with a 61-cycle Q2.14 pipeline and 2-FF reset CDC, verified over 10M samples across a 74 dB SNR range (-33 to +41 dB, 0.287 dB max error; 0.0061 dB 8-ch max error), with Linux HPS UIO C drivers."
 
       - name: Programmable Data Plane (P4) for In-Band Telemetry, AQM & Loss Recovery
         summary: Hop-by-hop packet loss recovery scheme for reliable multicast using P4-enabled switches in ns-3 and Mininet.
