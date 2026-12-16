@@ -135,18 +135,18 @@ _(RTL and verification scripts are maintained in a private repository; sanitized
 The Python/HTTP/JSON Web GUI drives DE25 HPS APB3 CSRs (`0x2000_0100`) and KU5P PCIe XDMA streams for interactive TX injection, live 8-rule filter/rewrite programming, and real-time RX packet inspection:
 
 <div class="row">
-    <div class="col-sm-4 mt-3 mt-md-0">
-        {% include figure.liquid loading="lazy" path="assets/img/projects/HITL/GUI_WEB_TX.png" title="Web GUI — TX Frame Configuration" class="img-fluid rounded z-depth-1" %}
+    <div class="col-sm-12 mt-3">
+        {% include figure.liquid loading="lazy" path="assets/img/projects/HITL/GUI_WEB_TX.png" title="Web GUI — TX Frame Configuration" class="img-fluid rounded z-depth-1" zoomable=true %}
     </div>
-    <div class="col-sm-4 mt-3 mt-md-0">
-        {% include figure.liquid loading="lazy" path="assets/img/projects/HITL/GUI_WEB_FILTER.png" title="Web GUI — APB3 Filter & Header-Rewrite Rules" class="img-fluid rounded z-depth-1" %}
+    <div class="col-sm-12 mt-3">
+        {% include figure.liquid loading="lazy" path="assets/img/projects/HITL/GUI_WEB_FILTER.png" title="Web GUI — APB3 Filter & Header-Rewrite Rules" class="img-fluid rounded z-depth-1" zoomable=true %}
     </div>
-    <div class="col-sm-4 mt-3 mt-md-0">
-        {% include figure.liquid loading="lazy" path="assets/img/projects/HITL/GUI_WEB_RX.png" title="Web GUI — Live RX Packet Capture & Checksum Verdicts" class="img-fluid rounded z-depth-1" %}
+    <div class="col-sm-12 mt-3">
+        {% include figure.liquid loading="lazy" path="assets/img/projects/HITL/GUI_WEB_RX.png" title="Web GUI — Live RX Packet Capture & Checksum Verdicts" class="img-fluid rounded z-depth-1" zoomable=true %}
     </div>
 </div>
 <div class="caption">
-    Figure B1: Live Web GUI control plane — (left) TX Ethernet/IPv4/VLAN/QinQ frame builder, (center) APB3 8-rule filter & rewrite editor with wildcard masks and match-vector debug, and (right) live RX capture table with Ethernet FCS and IPv4 checksum (IPC) badges.
+    Figure B1: Live Web GUI control plane — (top) TX Ethernet/IPv4/VLAN/QinQ frame builder, (middle) APB3 8-rule filter & rewrite editor with wildcard masks and match-vector debug, and (bottom) live RX capture table with Ethernet FCS and IPv4 checksum (IPC) badges.
 </div>
 
 ---
