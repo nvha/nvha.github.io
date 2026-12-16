@@ -10,3 +10,13 @@ description:
 toc:
   sidebar: left
 ---
+
+<style>
+  .cv .date-column ul,
+  .cv .date-column li,
+  .cv table.table-cv td:first-child ul,
+  .cv table.table-cv td:first-child li {
+    list-style: none !important;
+    padding-left: 0 !important;
+  }
+</style>
