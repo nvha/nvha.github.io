@@ -59,7 +59,7 @@ The STBC subsystem employs Alamouti space-time diversity across 2 transmit anten
     Figure 2: Conceptual block diagram of a MIMO STBC system with 2 transmit antennas and NR receive antennas.
 </div>
 
-- **Alamouti Encoding Matrix:** Encodes input symbols $s(T)$ and $s(T+1)$ across two consecutive symbol durations. Antenna 1 transmits $s(T)$ then $-s^*(T+1)$, while Antenna 2 transmits $s(T+1)$ then $s^*(T)$.
+- **Alamouti Encoding Matrix:** Encodes input symbols $s(T)$ and $s(T+1)$ across two consecutive symbol durations. Antenna 1 transmits $s(T)$ then $-s^_(T+1)$, while Antenna 2 transmits $s(T+1)$ then $s^_(T)$.
 - **Decoupled Linear Combining:** At the receiver, incoming signals across $N_R$ antennas are combined using estimated channel response parameters ($h_{ij}$). The orthogonal structure eliminates inter-symbol interference without complex matrix inversions.
 
 ---
