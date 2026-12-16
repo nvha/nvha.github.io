@@ -10,15 +10,3 @@ description:
 toc:
   sidebar: left
 ---
-
-<style>
-  ul.list-group {
-    list-style: none !important;
-    padding-left: 0 !important;
-  }
-  li.list-group-item {
-    display: block !important;
-    list-style: none !important;
-    list-style-type: none !important;
-  }
-</style>
