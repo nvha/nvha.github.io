@@ -59,9 +59,9 @@ _(RTL and verification scripts are maintained in a private repository; sanitized
 
 ### Design Decisions & Trade-Offs
 
-- **Store-and-Forward vs. Cut-Through:** `header_align_fifo` holds the frame until Ethernet CRC/FCS (when `CHECK_FCS=1`) and IPv4 header checksum verdicts settle, guaranteeing zero corrupt-frame forwarding at the cost of a deterministic 58-cycle (145 ns) pipeline latency.
+- **Store-and-Forward vs. Cut-Through:** `header_align_fifo` holds the frame until Ethernet CRC/FCS (when `CHECK_FCS=1`) and IPv4 header checksum verdicts settle—supporting mixed port rates, rule-driven header rewrites, and zero bad-IPv4-checksum frame forwarding (hardware-verified; bad-FCS gating when `CHECK_FCS=1` is not yet hardware-tested) at a fixed 58-cycle (145 ns) pipeline latency under `CHECK_FCS=0`.
 - **Shared-Pool Pacing vs. Full Bus Rate:** `BUFFER_MODE=1` (`simple_fifo_MultipleStreams_multiports`) trades peak single-port throughput (`57.54 Gbps`, ~5 cyc/beat read pacing) for compact shared M20K utilization and deterministic ingress backpressure (`SWITCH_DROP32=0`); scaling to the full 409.6 Gbps bus rate would use banked multi-read cell RAMs or Mode-0 per-port queues.
-- **Timing Margin (`g25` `+0.003 ns` vs. W4 `+0.155 ns`):** Adding `ADMISSION_BYTES=2048` per-frame reservation, event-driven `header_align_fifo`, and mixed-traffic `header_deparser` increased DE25 utilization from 68% to **90% ALMs (41,909 / 46,800)**, tightening fixed-seed setup slack to `+0.003 ns` (`+0.007 ns` hold, `+0.524 ns` recovery, 0 CW); additional margin is recoverable via an extra pipeline stage or larger Agilex 5/7 die.
+- **Timing Margin (`g25` `+0.003 ns` vs. earlier 2-board build `+0.155 ns`):** Adding `ADMISSION_BYTES=2048` per-frame reservation, event-driven `header_align_fifo`, and mixed-traffic `header_deparser` increased DE25 utilization from 68% to **90% ALMs (41,909 / 46,800)**, tightening fixed-seed setup slack to `+0.003 ns` (`+0.007 ns` hold, `+0.524 ns` recovery, 0 CW); additional margin is recoverable via an extra pipeline stage or larger Agilex 5/7 die.
 
 ---
 
@@ -85,7 +85,7 @@ _(RTL and verification scripts are maintained in a private repository; sanitized
 | **HW-Timestamped Latency** (`g3`, `benchmark_latency_test.py`)                     |      **74/74 PASS**       | Timestamped `Port 0 ingress SOP → bench_frame_verify egress SOP`: unloaded `0→1` & `5→1` contention **73 / 73 / 85 / 100 / 125 cyc (182.5–312.5 ns)** for 100–1400 B (**0 jitter**); full-rate 5→1 overload **73–594 cyc (1.485 µs)** @ 100 B, **125–776 cyc (1.940 µs)** @ 1400 B.                                                    |
 | **5-Min Multi-Port Soak & Fan-In** (`g2`, `benchmark_test.py` + `filter_tests.py`) |  **44/44 & 68/68 PASS**   | **58,392,985 frames verified byte-for-byte** (incl. parser-generated FCS) across 5 flows × 5 sizes (60 s/size, 400 Mbps payload, 0 err/drops); 8 routing/fan-in cases incl. **5→1** (2.50M frames) & **5→3** (`[2×G, 2×G, 1×G, 0, 0]`). (`g3` also passed 44/44 regression.)                                                           |
 | **2-Board DE25 ↔ KU5P & Loopbacks** (`hw_test_rules.py`, `hw_test_loopback.py`)    | **15/15 & 4× 16/16 PASS** | Live SerDes + PCIe XDMA MAC/IPv4 rewrites, 802.1Q/QinQ insert/edit/remove, DROP, L2 fwd, 1 kB Mode-0 C2H; `g25` CH3 SMA loopback **4× consecutive 16/16** (`Run1–3` same daemon + `Run4` after same-boot daemon restart, 0 malformed HPS frames); GTS **290,384/290,384**; HPS mSGDMA **335/335**.                                     |
-| **Verilator 5.032 Regressions**                                                    |    **9/9 SUITES PASS**    | `sim/fifo_v2` **102/0** (64-cell/2048 B); `sim/switch_golden` **10/10** (Mode 0 & 1 incl. 16-beat); `sim/packet_processing` **20/20** (incl. zero-gap mixed traffic); `sim/filtering` **43/0**; `sim/ku5p_tx` **5/5**; `sim/benchmark_tb` **PASS**.                                                                                    |
+| **Verilator 5.032 Regressions**                                                    |    **6/6 SUITES PASS**    | `sim/fifo_v2` **102/0** (64-cell/2048 B); `sim/switch_golden` **10/10** (Mode 0 & 1 incl. 16-beat); `sim/packet_processing` **20/20** (incl. zero-gap mixed traffic); `sim/filtering` **43/0**; `sim/ku5p_tx` **5/5**; `sim/benchmark_tb` **PASS**.                                                                                    |
 
 - **Verification Boundaries:** On-chip benchmark suites run with `CHECK_FCS=0, ADD_FCS=1` on untagged Ethernet + IPv4 frames (constant payload, ingress-port rules), while VLAN/QinQ and header rewrites are verified on the live 2-board DE25 ↔ KU5P link. Timing margins on `g25` HITL (`+0.003 ns` setup) and `g3` benchmark (`+0.002 ns` setup, fixed seed) are tight; ingress bad-FCS injection (`CHECK_FCS=1`), mixed-size traffic, and multi-seed timing optimization remain optional follow-ups.
 
@@ -108,7 +108,7 @@ _(RTL and verification scripts are maintained in a private repository; sanitized
     </div>
 </div>
 <div class="caption">
-    Figure A2: Multi-Port Switch Fabric (<code>multiple_port_packet_handling</code>) — Mode 1 Shared Cell Pool (<code>BUFFER_MODE=1</code>, 128 cells × 128 B with backpressure) vs. Mode 0 Port-Based Dedicated Packet RAMs.
+    Figure A2: Multi-Port Switch Fabric (<code>multiple_port_packet_handling</code>) — Mode 1 Shared Cell Pool (<code>BUFFER_MODE=1</code>, 128 cells (bench) / 64 cells (g25) × 128 B with backpressure) vs. Mode 0 Port-Based Dedicated Packet RAMs.
 </div>
 
 <div class="row">
@@ -193,15 +193,15 @@ _Measurement points: `Port 0 ingress SOP` (`packet_switch_top`) → `egress SOP`
 | **Corrupt Payload (`g3`)** | **25/25 PASS** | `CHECK_FCS=0`: egress verifier catches all `VERIFY_ERR = 200,098`/port (`5/5`)    |
 | **5-Min Soak (`g2`)**      | **44/44 PASS** | `58,392,985` frames verified byte-for-byte, `0` ERR / SW / FIFO drops             |
 
-### C.4 Clock Domains & CDC Sign-Off Summary
+### C.4 Clock Domains & CDC Checks Summary
 
-| Clock Domain / Crossing                  | Target & Role                                           | CDC Mechanism & Sign-Off Result                                                      |
-| :--------------------------------------- | :------------------------------------------------------ | :----------------------------------------------------------------------------------- |
-| **`outclk400` (400 MHz, DE25)**          | Core 5-port switch & 58-cycle pipeline                  | Quartus 25.3.1 STA + Design Assistant (`DA 14/85`, `CDC-50004=0`, `CDC-50102=0`)     |
-| **`outclk100` ↔ `outclk400` (DE25)**     | 100 MHz APB3 CSRs & telemetry (`apb_pd_bridge`)         | Quasi-static CSRs / async sync; Quartus STA (`+2.728 ns` setup) + DA CDC clean       |
-| **`156.25 MHz` ↔ `400 MHz` (DE25)**      | 2.5GBASE-X GTS SerDes (`CH2`/`CH3`, TI LMK62E2)         | Async CDC FIFOs; Quartus STA + live 2-board & 4× 16/16 loopback PASS                 |
-| **`312.5 MHz` ↔ `400 MHz` (KU5P)**       | 8-bit GTY GMII ↔ 1024-bit datapath (`avalon_SP/PS_cdc`) | Vivado 2026.2 STA (`WNS +0.154 ns`, `WHS +0.010 ns`, 0 CW)                           |
-| **`250 MHz` ↔ `312.5 / 400 MHz` (KU5P)** | PCIe Gen3 x4 XDMA (128-bit) ↔ TX/RX                     | `1024×145` async CDC FIFO & 64 KB C2H FIFO; Vivado STA (0 err, 0 CW) + 15/15 HW PASS |
+| Clock Domain / Crossing                  | Target & Role                                           | CDC Mechanism & Check Result                                                                |
+| :--------------------------------------- | :------------------------------------------------------ | :------------------------------------------------------------------------------------------ |
+| **`outclk400` (400 MHz, DE25)**          | Core 5-port switch & 58-cycle pipeline                  | Quartus 25.3.1 STA + Design Assistant (`14/85` rules flagged, `CDC-50004=0`, `CDC-50102=0`) |
+| **`outclk100` ↔ `outclk400` (DE25)**     | 100 MHz APB3 CSRs & telemetry (`apb_pd_bridge`)         | Quasi-static CSRs / async sync; Quartus STA (`+2.728 ns` setup) + DA CDC clean              |
+| **`156.25 MHz` ↔ `400 MHz` (DE25)**      | 2.5GBASE-X GTS SerDes (`CH2`/`CH3`, TI LMK62E2)         | Async CDC FIFOs; Quartus STA + live 2-board & 4× 16/16 loopback PASS                        |
+| **`312.5 MHz` ↔ `400 MHz` (KU5P)**       | 8-bit GTY GMII ↔ 1024-bit datapath (`avalon_SP/PS_cdc`) | Vivado 2026.2 STA (`WNS +0.154 ns`, `WHS +0.010 ns`, 0 CW)                                  |
+| **`250 MHz` ↔ `312.5 / 400 MHz` (KU5P)** | PCIe Gen3 x4 XDMA (128-bit) ↔ TX/RX                     | `1024×145` async CDC FIFO & 64 KB C2H FIFO; Vivado STA (0 err, 0 CW) + 15/15 HW PASS        |
 
 ---
 
