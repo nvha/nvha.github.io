@@ -43,6 +43,7 @@ _(RTL and verification scripts are maintained in a private repository; sanitized
 </div>
 
 - **DE25 5-Port Switch Fabric (Agilex 5 — 400 MHz Datapath / 100 MHz Control):**
+  - **Rule-Driven Forwarding Scope:** Intentionally architected as a **deterministic, rule-driven L2/L3/VLAN/QinQ steering fabric** (packet-broker / SmartNIC data plane rather than a full L2 MAC-learning, QoS, or PFC switch); **only frames passing both Ethernet CRC/FCS (when `CHECK_FCS=1`) and IPv4 header checksum validation are forwarded**.
   - **Ports:** 5 homogeneous 1024-bit ports (`multiple_port_packet_handling`). The 2-board HITL build wires **Port 0** to HPS ARM 256-bit duplex mSGDMA (`h2f`/`f2h`) and **Ports 1–2** to 2.5GBASE-X GTS lanes (`CH3`/`CH2`, locked via external TI LMK62E2 **156.25 MHz** refclk); the on-chip benchmark build drives all **5 ports (0–4)** concurrently at 1024-bit @ 400 MHz.
   - **Shared-Pool Buffering & Backpressure:** Per-port ingress skid FIFOs feed a shared cell pool (`simple_fifo_MultipleStreams_multiports`, `BUFFER_MODE=1`, `PORT_DROP_ON_FULL=0`): **64 cells × 128 B (8 KB)** with **`ADMISSION_BYTES=2048`** per-open-frame reservation + `ram_alloc_valid` guard in the `g25` HITL build (128 cells / 16 KB in `g2`/`g3` bench). Under saturation, the shared pool backpressures cleanly so drops occur deterministically in the ingress FIFOs (`FIFO_DROP32[0..4]`, `SWITCH_DROP32=0`); shared-pool inter-beat read pacing sets the single-port ceiling at 57.54 Gbps (~5 cycles per additional 128 B beat).
 - **58-Cycle (145 ns) Inline Packet-Processing Pipeline (@ 400 MHz, SOP → SOP):**
@@ -55,6 +56,11 @@ _(RTL and verification scripts are maintained in a private repository; sanitized
   - **RX (SFP → Host):** 2.5G GTY PCS (8-bit GMII @ **312.5 MHz**) → `avalon_SP_cdc` (8→1024) → optional deparser @ **400 MHz** → `avalon_PS_cdc` (1024→128) → 64 KB FIFO → PCIe Gen3 x4 XDMA C2H (128-bit @ **250 MHz**).
   - **TX (Host → SFP):** XDMA H2C (128-bit @ **250 MHz**) → `1024×145` async CDC FIFO → GMII TX framer @ **312.5 MHz** → GTY PCS → SFP.
 - **HW/SW Control Plane:** HPS `lwhps2fpga` → `apb_pd_bridge` (APB3 CSRs at `0x2000_0100`, **100 MHz**) exposing rule/mask/action readback, match-vector debug, and hardware latency/drop telemetry to a Python/HTTP/JSON Web GUI and `filter_config` daemon.
+
+### Design Decisions & Trade-Offs
+* **Store-and-Forward vs. Cut-Through:** `header_align_fifo` holds the frame until Ethernet CRC/FCS (when `CHECK_FCS=1`) and IPv4 header checksum verdicts settle, guaranteeing zero corrupt-frame forwarding at the cost of a deterministic 58-cycle (145 ns) pipeline latency.
+* **Shared-Pool Pacing vs. Full Bus Rate:** `BUFFER_MODE=1` (`simple_fifo_MultipleStreams_multiports`) trades peak single-port throughput (`57.54 Gbps`, ~5 cyc/beat read pacing) for compact shared M20K utilization and deterministic ingress backpressure (`SWITCH_DROP32=0`); scaling to the full 409.6 Gbps bus rate would use banked multi-read cell RAMs or Mode-0 per-port queues.
+* **Timing Margin (`g25` `+0.003 ns` vs. W4 `+0.155 ns`):** Adding `ADMISSION_BYTES=2048` per-frame reservation, event-driven `header_align_fifo`, and mixed-traffic `header_deparser` increased DE25 utilization from 68% to **90% ALMs (41,909 / 46,800)**, tightening fixed-seed setup slack to `+0.003 ns` (`+0.007 ns` hold, `+0.524 ns` recovery, 0 CW); additional margin is recoverable via an extra pipeline stage or larger Agilex 5/7 die.
 
 ---
 
@@ -185,6 +191,16 @@ _Measurement points: `Port 0 ingress SOP` (`packet_switch_top`) → `egress SOP`
 | **Bad IPv4 Csum (`g3`)**   | **25/25 PASS** | `VERIFY_OK = 0` (0 leaked), `PROC_DROP = 1,000,335` (`= 5×G`), `ERR = 0`          |
 | **Corrupt Payload (`g3`)** | **25/25 PASS** | `CHECK_FCS=0`: egress verifier catches all `VERIFY_ERR = 200,098`/port (`5/5`)    |
 | **5-Min Soak (`g2`)**      | **44/44 PASS** | `58,392,985` frames verified byte-for-byte, `0` ERR / SW / FIFO drops             |
+
+### C.4 Clock Domains & CDC Sign-Off Summary
+
+| Clock Domain / Crossing | Target & Role | CDC Mechanism & Sign-Off Result |
+| :--- | :--- | :--- |
+| **`outclk400` (400 MHz, DE25)** | Core 5-port switch & 58-cycle pipeline | Quartus 25.3.1 STA + Design Assistant (`DA 14/85`, `CDC-50004=0`, `CDC-50102=0`) |
+| **`outclk100` ↔ `outclk400` (DE25)** | 100 MHz APB3 CSRs & telemetry (`apb_pd_bridge`) | Quasi-static CSRs / async sync; Quartus STA (`+2.728 ns` setup) + DA CDC clean |
+| **`156.25 MHz` ↔ `400 MHz` (DE25)** | 2.5GBASE-X GTS SerDes (`CH2`/`CH3`, TI LMK62E2) | Async CDC FIFOs; Quartus STA + live 2-board & 4× 16/16 loopback PASS |
+| **`312.5 MHz` ↔ `400 MHz` (KU5P)** | 8-bit GTY GMII ↔ 1024-bit datapath (`avalon_SP/PS_cdc`) | Vivado 2026.2 STA (`WNS +0.154 ns`, `WHS +0.010 ns`, 0 CW) |
+| **`250 MHz` ↔ `312.5 / 400 MHz` (KU5P)** | PCIe Gen3 x4 XDMA (128-bit) ↔ TX/RX | `1024×145` async CDC FIFO & 64 KB C2H FIFO; Vivado STA (0 err, 0 CW) + 15/15 HW PASS |
 
 ---
 
